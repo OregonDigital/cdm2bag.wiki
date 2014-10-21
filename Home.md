@@ -82,5 +82,5 @@ namespaces:
 * Validate syntax before commit
 
 #### Running the script
-* Source image files can be stored in a location other than the metadata/COLLECTION folder, and are referenced with the command line parameter --image-file-path
-* Source image files can be mapped to a different file name using a CSV file specified in the command line parameter --image-file.  The CSV file must have the columns in the format of old_file,new_file and have no heading.  This mapping lookup can then be used in the cleanup task to convert from the old filename to the new one.
+* Source image files can be stored in a location other than the metadata/COLLECTION folder, and are referenced with the command line parameter **--image-file-path**
+* Source image files can be mapped to a different file name using a CSV file specified in the command line parameter **--image-file**.  The CSV file must have the columns in the format of old_file,new_file and have no heading.  This mapping lookup can then be used in the cleanup task to convert from the old filename to the new one.

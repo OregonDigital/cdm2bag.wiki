@@ -84,3 +84,34 @@ namespaces:
 #### Running the script
 * Source image files can be stored in a location other than the metadata/COLLECTION folder, and the new path can be referenced with the command line parameter **--image-file-path**
 * Source image files can be mapped to a different file name using a CSV file specified in the command line parameter **--image-file**.  The CSV file must have the columns in the format of old_file,new_file and have no heading.  The file is read in and a hash of old->new can then be used in the cleanup task to convert from the old filename to the new one.  See the herbarium_cleanup method in cleanup.rb for an example.
+
+#### Using cdm2bag with complex objects
+
+To modify cdm2bag to ingest a collection with complex objects edit the following files:
+
+**mapping.yml**	
+- mark the field containing .cpd files with the temporary term oregon:full
+	e.g. find: oregon:full # Cleanup will look for .cpd files
+
+**cleanup.rb**	
+- add code to retrieve and parse the compound file, if present
+```
+    def COLLECTION_cleanup(collection, graph, subject)
+      full_stmt = graph.query([subject, @namespaces['oregon']['full'], nil])
+      full_file = full_stmt.first.object.to_s.downcase
+      graph.delete(full_stmt) # This filename isn't saved so we don't need this triple anymore.
+      if full_file.end_with? '.cpd'
+        # Load the compound object data into the graph.
+        graph = load_compound_objects(collection, graph, subject)
+      else
+        # Do something here if necessary.
+      end
+      graph
+    end
+```    
+When the cdm2bag script is run, it:
+
+1. Iterates over the records in the desc.all file and pulls out any complex items (identified by a *.cpd filename in the *find* field)
+1. Processes and bags the non-complex items in folders with names starting with 00001 and up
+1. Processes the complex items and bags them into folders whose names start after the last non-complex item
+1. Moves any non-complex bags that are missing files to a 'missing' folder
